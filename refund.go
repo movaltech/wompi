@@ -10,6 +10,11 @@ import (
 
 // RefundService refunds approved transactions (Wompi Refunds V2). Refunds
 // must be enabled for the merchant account and require the private key.
+//
+// The merchant account must be migrated to Refunds V2 by Wompi. Otherwise
+// Wompi answers ErrUnprocessable with "V1 refund API is not supported in
+// sandbox environment" even though the request targets the V2 endpoint;
+// contact Wompi support to enable V2.
 type RefundService struct {
 	client *Client
 }
@@ -63,6 +68,8 @@ type Refund struct {
 	Reference4    string       `json:"reference_4"`
 	Reference5    string       `json:"reference_5"`
 	CreatedAt     string       `json:"created_at"`
+	// CancelledAt is set when the refund was cancelled.
+	CancelledAt string `json:"cancelled_at"`
 }
 
 // UnmarshalJSON accepts identifiers encoded either as JSON strings or

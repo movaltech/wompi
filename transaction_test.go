@@ -222,6 +222,25 @@ func TestTransactionGet(t *testing.T) {
 	}
 }
 
+// TestTransactionGetRequiresPrivateKey guards against polling forever: Wompi
+// answers 404 to public-key lookups, which Poll would treat as "not yet
+// readable".
+func TestTransactionGetRequiresPrivateKey(t *testing.T) {
+	c, _ := New(testPublicKey, "")
+	if _, err := c.Transactions.Get(context.Background(), "tx"); !errors.Is(err, ErrMissingCredential) {
+		t.Fatalf("Get: err = %v, want ErrMissingCredential", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	start := time.Now()
+	if _, err := c.Transactions.WaitForFinalStatus(ctx, "tx", 5*time.Millisecond); !errors.Is(err, ErrMissingCredential) {
+		t.Fatalf("WaitForFinalStatus: err = %v, want ErrMissingCredential", err)
+	}
+	if time.Since(start) > time.Second {
+		t.Error("WaitForFinalStatus should fail fast without a private key")
+	}
+}
+
 func TestTransactionList(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		assertRequest(t, r, http.MethodGet, "/transactions", testPrivateKey)

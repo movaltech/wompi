@@ -261,15 +261,17 @@ func (s *TransactionService) Create(ctx context.Context, params CreateTransactio
 	return &env.Data, nil
 }
 
-// Get returns a transaction via GET /transactions/{id}. The private key is
-// used when configured, otherwise the public key.
+// Get returns a transaction via GET /transactions/{id}. Requires the private
+// key: Wompi answers 404 to lookups made with the public key or without
+// authentication, so a client without a private key fails fast with
+// ErrMissingCredential instead.
 func (s *TransactionService) Get(ctx context.Context, id string) (*Transaction, error) {
 	if id == "" {
 		return nil, invalidParams("transaction id is required")
 	}
 	var env envelope[Transaction]
 	if err := s.client.do(ctx, request{
-		method: http.MethodGet, path: "/transactions/" + pathEscape(id), auth: authPrivateOrPublic, out: &env,
+		method: http.MethodGet, path: "/transactions/" + pathEscape(id), auth: authPrivate, out: &env,
 	}); err != nil {
 		return nil, err
 	}

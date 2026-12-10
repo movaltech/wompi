@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -218,6 +219,9 @@ func TestIntegrationRefund(t *testing.T) {
 	var wErr *wompi.Error
 	if errors.As(err, &wErr) && (wErr.HTTPStatus == 401 || wErr.HTTPStatus == 403 || wErr.HTTPStatus == 404) {
 		t.Skipf("refunds not available for this merchant: %v", err)
+	}
+	if errors.As(err, &wErr) && strings.Contains(wErr.Reason, "V1 refund API is not supported") {
+		t.Skipf("merchant not migrated to Refunds V2 (contact Wompi support): %v", err)
 	}
 	if err != nil {
 		t.Fatalf("Refunds.Create: %v", err)

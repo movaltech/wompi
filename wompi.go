@@ -7,7 +7,7 @@ import (
 )
 
 // Version is the SDK version, sent in the User-Agent header.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // Environment identifies a Wompi environment.
 type Environment string

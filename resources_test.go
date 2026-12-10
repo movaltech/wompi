@@ -158,6 +158,7 @@ func TestRefundCreate(t *testing.T) {
 		}
 		writeJSON(t, w, 201, map[string]any{"data": map[string]any{
 			"id": 98765, "status": "PENDING", "v2_refund_id": "rf_abc", "amount_in_cents": 150000, "transaction_id": "tx-1",
+			"cancelled_at": "2026-12-10T10:00:00.000Z",
 		}})
 	})
 	refund, err := c.Refunds.Create(context.Background(), CreateRefundParams{
@@ -166,7 +167,8 @@ func TestRefundCreate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	if refund.ID != "98765" || refund.V2RefundID != "rf_abc" || refund.Status != RefundPending || refund.AmountInCents != 150000 {
+	if refund.ID != "98765" || refund.V2RefundID != "rf_abc" || refund.Status != RefundPending ||
+		refund.AmountInCents != 150000 || refund.CancelledAt != "2026-12-10T10:00:00.000Z" {
 		t.Errorf("refund = %+v", refund)
 	}
 	if _, err := c.Refunds.Create(context.Background(), CreateRefundParams{TransactionID: "tx"}); !errors.Is(err, ErrInvalidParams) {
